@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.bms.mapper.BorrowReserveMapper">
+
+    <!-- 结果集映射 -->
+    <resultMap type="com.ruoyi.bms.domain.BorrowReserve" id="BorrowReserveResult">
+        <result property="reserveId" column="reserve_id"/>
+        <result property="rdId" column="rd_id"/>
+        <result property="bkCode" column="bk_code"/>
+        <result property="reserveType" column="reserve_type"/>
+        <result property="reduceMoney" column="reduce_money"/>
+        <result property="isLost" column="is_lost"/>
+        <result property="reserveStatus" column="reserve_status"/>
+        <result property="reason" column="reason"/>
+        <result property="auditRemark" column="audit_remark"/>
+        <result property="reserveDate" column="reserve_date"/>
+        <result property="auditDate" column="audit_date"/>
+        <result property="auditUserId" column="audit_user_id"/>
+        <result property="rdName" column="rd_name"/>
+        <result property="bkName" column="bk_name"/>
+        <result property="auditUserName" column="audit_user_name"/>
+    </resultMap>
+
+    <resultMap type="com.ruoyi.bms.domain.BookCodeVo" id="BookCodeVoResult">
+        <result property="bkId" column="bk_id"/>
+        <result property="bkCode" column="bk_code"/>
+        <result property="bkName" column="bk_name"/>
+        <result property="bkStatus" column="bk_status"/>
+    </resultMap>
+
+    <!-- 新增预约记录 -->
+    <insert id="insertBorrowReserve" parameterType="com.ruoyi.bms.domain.BorrowReserve" useGeneratedKeys="true" keyProperty="reserveId">
+        insert into bms_borrow_reserve (
+            rd_id, bk_code, reserve_type, reduce_money, is_lost,
+            reserve_status, reason, reserve_date, create_by, create_time
+        ) values (
+                     #{rdId}, #{bkCode}, #{reserveType}, #{reduceMoney}, #{isLost},
+                     '待审核', #{reason}, now(), #{createBy}, now()
+                 )
+    </insert>
+
+    <!-- 查询预约列表（关联读者、图书、审核人信息） -->
+    <select id="selectBorrowReserveList" parameterType="com.ruoyi.bms.domain.BorrowReserve" resultMap="BorrowReserveResult">
+        select r.reserve_id, r.rd_id, r.bk_code, r.reserve_type, r.reduce_money, r.is_lost,
+        r.reserve_status, r.reason, r.audit_remark, r.reserve_date, r.audit_date,
+        r.audit_user_id, rd.rd_name, bk.bk_name, su.nick_name as audit_user_name
+        from bms_borrow_reserve r
+        left join bms_reader rd on r.rd_id = rd.rd_id
+        left join bms_book bk on r.bk_code = bk.bk_code
+        left join sys_user su on r.audit_user_id = su.user_id
+        <where>
+            <if test="rdId != null">and r.rd_id = #{rdId}</if>
+            <if test="bkCode != null and bkCode != ''">and r.bk_code like concat('%', #{bkCode}, '%')</if>
+            <if test="reserveType != null and reserveType != ''">and r.reserve_type = #{reserveType}</if>
+            <if test="reserveStatus != null and reserveStatus != ''">and r.reserve_status = #{reserveStatus}</if>
+        </where>
+        order by r.reserve_date desc
+    </select>
+
+    <!-- 根据ID查询预约详情 -->
+    <select id="selectBorrowReserveByReserveId" parameterType="Long" resultMap="BorrowReserveResult">
+        select r.reserve_id, r.rd_id, r.bk_code, r.reserve_type, r.reduce_money, r.is_lost,
+               r.reserve_status, r.reason, r.audit_remark, r.reserve_date, r.audit_date,
+               r.audit_user_id, rd.rd_name, bk.bk_name, su.nick_name as audit_user_name
+        from bms_borrow_reserve r
+                 left join bms_reader rd on r.rd_id = rd.rd_id
+                 left join bms_book bk on r.bk_code = bk.bk_code
+                 left join sys_user su on r.audit_user_id = su.user_id
+        where r.reserve_id = #{reserveId}
+    </select>
+
+    <!-- 更新审核状态 -->
+    <update id="updateBorrowReserveStatus">
+        update bms_borrow_reserve
+        set reserve_status = #{reserveStatus},
+            audit_user_id = #{auditUserId},
+            audit_date = #{auditDate},
+            audit_remark = #{auditRemark},
+            update_time = now()
+        where reserve_id = #{reserveId}
+    </update>
+
+    <!-- 根据条码号查询图书ID和状态 -->
+    <select id="selectBookByBkCode" parameterType="String" resultMap="BookCodeVoResult">
+        select bk_id, bk_code, bk_name, bk_status from bms_book where bk_code = #{bkCode}
+    </select>
+
+    <select id="callProcBookBorrow"
+            statementType="CALLABLE"
+            parameterType="map">
+        {CALL p_bms_book_borrow(
+                #{p_rd_id, mode=IN, jdbcType=INTEGER},
+                #{p_bk_code, mode=IN, jdbcType=VARCHAR},
+                #{p_sys_user_id, mode=IN, jdbcType=BIGINT},
+                #{p_result, mode=OUT, jdbcType=VARCHAR}
+              )}
+    </select>
+
+    <select id="callProcBookReturn"
+            statementType="CALLABLE"
+            parameterType="map">
+        {CALL p_bms_book_return(
+                #{p_bk_code, mode=IN, jdbcType=VARCHAR},
+                #{p_sys_user_id, mode=IN, jdbcType=BIGINT},
+                #{p_reduce_money, mode=IN, jdbcType=DECIMAL},
+                #{p_is_lost, mode=IN, jdbcType=INTEGER},
+                #{p_result, mode=OUT, jdbcType=VARCHAR},
+                #{p_actual_punish, mode=OUT, jdbcType=DECIMAL}
+              )}
+    </select>
+
+</mapper>

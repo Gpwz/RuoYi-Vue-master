@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.bms.mapper.BorrowMapper">
+    
+    <resultMap type="Borrow" id="BorrowResult">
+        <result property="borrowId"    column="borrow_id"    />
+        <result property="rdId"    column="rd_id"    />
+        <result property="bkId"    column="bk_id"    />
+        <result property="sysUserId"    column="sys_user_id"    />
+        <result property="ldContinueTimes"    column="ld_continue_times"    />
+        <result property="ldDateOut"    column="ld_date_out"    />
+        <result property="ldDateRetPlan"    column="ld_date_ret_plan"    />
+        <result property="ldDateRetAct"    column="ld_date_ret_act"    />
+        <result property="ldOverDay"    column="ld_over_day"    />
+        <result property="ldOverMoney"    column="ld_over_money"    />
+        <result property="ldPunishMoney"    column="ld_punish_money"    />
+        <result property="lsHasReturn"    column="ls_has_return"    />
+        <result property="operatorBorrow"    column="operator_borrow"    />
+        <result property="operatorReturn"    column="operator_return"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectBorrowVo">
+        select borrow_id, rd_id, bk_id, sys_user_id, ld_continue_times, ld_date_out, ld_date_ret_plan, ld_date_ret_act, ld_over_day, ld_over_money, ld_punish_money, ls_has_return, operator_borrow, operator_return, create_time, update_time from bms_borrow
+    </sql>
+
+    <select id="selectBorrowList" parameterType="Borrow" resultMap="BorrowResult">
+        <include refid="selectBorrowVo"/>
+        <where>  
+            <if test="rdId != null "> and rd_id = #{rdId}</if>
+            <if test="bkId != null "> and bk_id = #{bkId}</if>
+            <if test="sysUserId != null "> and sys_user_id = #{sysUserId}</if>
+            <if test="ldContinueTimes != null "> and ld_continue_times = #{ldContinueTimes}</if>
+            <if test="ldDateOut != null "> and ld_date_out = #{ldDateOut}</if>
+            <if test="ldDateRetPlan != null "> and ld_date_ret_plan = #{ldDateRetPlan}</if>
+            <if test="ldDateRetAct != null "> and ld_date_ret_act = #{ldDateRetAct}</if>
+            <if test="ldOverDay != null "> and ld_over_day = #{ldOverDay}</if>
+            <if test="ldOverMoney != null "> and ld_over_money = #{ldOverMoney}</if>
+            <if test="ldPunishMoney != null "> and ld_punish_money = #{ldPunishMoney}</if>
+            <if test="lsHasReturn != null "> and ls_has_return = #{lsHasReturn}</if>
+            <if test="operatorBorrow != null  and operatorBorrow != ''"> and operator_borrow = #{operatorBorrow}</if>
+            <if test="operatorReturn != null  and operatorReturn != ''"> and operator_return = #{operatorReturn}</if>
+        </where>
+    </select>
+    
+    <select id="selectBorrowByBorrowId" parameterType="Long" resultMap="BorrowResult">
+        <include refid="selectBorrowVo"/>
+        where borrow_id = #{borrowId}
+    </select>
+
+    <insert id="insertBorrow" parameterType="Borrow" useGeneratedKeys="true" keyProperty="borrowId">
+        insert into bms_borrow
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="rdId != null">rd_id,</if>
+            <if test="bkId != null">bk_id,</if>
+            <if test="sysUserId != null">sys_user_id,</if>
+            <if test="ldContinueTimes != null">ld_continue_times,</if>
+            <if test="ldDateOut != null">ld_date_out,</if>
+            <if test="ldDateRetPlan != null">ld_date_ret_plan,</if>
+            <if test="ldDateRetAct != null">ld_date_ret_act,</if>
+            <if test="ldOverDay != null">ld_over_day,</if>
+            <if test="ldOverMoney != null">ld_over_money,</if>
+            <if test="ldPunishMoney != null">ld_punish_money,</if>
+            <if test="lsHasReturn != null">ls_has_return,</if>
+            <if test="operatorBorrow != null and operatorBorrow != ''">operator_borrow,</if>
+            <if test="operatorReturn != null">operator_return,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="rdId != null">#{rdId},</if>
+            <if test="bkId != null">#{bkId},</if>
+            <if test="sysUserId != null">#{sysUserId},</if>
+            <if test="ldContinueTimes != null">#{ldContinueTimes},</if>
+            <if test="ldDateOut != null">#{ldDateOut},</if>
+            <if test="ldDateRetPlan != null">#{ldDateRetPlan},</if>
+            <if test="ldDateRetAct != null">#{ldDateRetAct},</if>
+            <if test="ldOverDay != null">#{ldOverDay},</if>
+            <if test="ldOverMoney != null">#{ldOverMoney},</if>
+            <if test="ldPunishMoney != null">#{ldPunishMoney},</if>
+            <if test="lsHasReturn != null">#{lsHasReturn},</if>
+            <if test="operatorBorrow != null and operatorBorrow != ''">#{operatorBorrow},</if>
+            <if test="operatorReturn != null">#{operatorReturn},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateBorrow" parameterType="Borrow">
+        update bms_borrow
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="rdId != null">rd_id = #{rdId},</if>
+            <if test="bkId != null">bk_id = #{bkId},</if>
+            <if test="sysUserId != null">sys_user_id = #{sysUserId},</if>
+            <if test="ldContinueTimes != null">ld_continue_times = #{ldContinueTimes},</if>
+            <if test="ldDateOut != null">ld_date_out = #{ldDateOut},</if>
+            <if test="ldDateRetPlan != null">ld_date_ret_plan = #{ldDateRetPlan},</if>
+            <if test="ldDateRetAct != null">ld_date_ret_act = #{ldDateRetAct},</if>
+            <if test="ldOverDay != null">ld_over_day = #{ldOverDay},</if>
+            <if test="ldOverMoney != null">ld_over_money = #{ldOverMoney},</if>
+            <if test="ldPunishMoney != null">ld_punish_money = #{ldPunishMoney},</if>
+            <if test="lsHasReturn != null">ls_has_return = #{lsHasReturn},</if>
+            <if test="operatorBorrow != null and operatorBorrow != ''">operator_borrow = #{operatorBorrow},</if>
+            <if test="operatorReturn != null">operator_return = #{operatorReturn},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where borrow_id = #{borrowId}
+    </update>
+
+    <delete id="deleteBorrowByBorrowId" parameterType="Long">
+        delete from bms_borrow where borrow_id = #{borrowId}
+    </delete>
+
+    <delete id="deleteBorrowByBorrowIds" parameterType="String">
+        delete from bms_borrow where borrow_id in 
+        <foreach item="borrowId" collection="array" open="(" separator="," close=")">
+            #{borrowId}
+        </foreach>
+    </delete>
+</mapper>

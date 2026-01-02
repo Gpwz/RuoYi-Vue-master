@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.ruoyi.bms.mapper.StatisticsMapper">
+
+    <!-- 图书语言分布 -->
+    <select id="selectBookLanguageStat" resultType="map">
+        SELECT
+            CASE bk_language
+                WHEN 0 THEN '中文'
+                WHEN 1 THEN '英文'
+                WHEN 2 THEN '日文'
+                WHEN 3 THEN '俄文'
+                WHEN 4 THEN '德文'
+                WHEN 5 THEN '法文'
+                ELSE '未知'
+                END AS name,
+            COUNT(*) AS value
+        FROM bms_book
+        GROUP BY bk_language
+    </select>
+
+    <!-- 图书分类分布 -->
+    <select id="selectBookCatalogStat" resultType="map">
+        SELECT
+            bk_catalog AS name,
+            COUNT(*) AS value
+        FROM bms_book
+        GROUP BY bk_catalog
+    </select>
+
+    <select id="selectBorrowStatByBookName"
+            resultType="com.ruoyi.bms.domain.BorrowStatVo">
+
+        SELECT
+        b.bk_name AS bookName,
+        MAX(b.bk_author) AS author,
+        MAX(b.bk_press) AS press,
+        MAX(b.bk_catalog) AS catalog,
+        SUM(CASE WHEN b.bk_status = '在馆' THEN 1 ELSE 0 END) AS totalCount,
+        COUNT(br.borrow_id) AS borrowCount
+        FROM bms_book b
+        LEFT JOIN bms_borrow br ON b.bk_id = br.bk_id
+        WHERE 1 = 1
+        #保证WHERE后面永远有一个合法条件，后续的AND可以叠加
+        <if test="bookName != null and bookName != ''">
+            AND b.bk_name LIKE CONCAT('%', #{bookName}, '%')
+        </if>
+        <if test="catalog != null and catalog != ''">
+            AND b.bk_catalog LIKE CONCAT('%', #{catalog}, '%')
+        </if>
+        GROUP BY b.bk_name
+        ORDER BY borrowCount DESC
+
+    </select>
+
+    <!-- 借阅时段统计-->
+    <select id="selectBorrowPeriodStat"
+            resultType="com.ruoyi.bms.domain.BorrowPeriodStatVo">
+        SELECT
+            CASE
+                WHEN HOUR(create_time) BETWEEN 8 AND 10 THEN '08:00-11:00'
+                WHEN HOUR(create_time) BETWEEN 11 AND 13 THEN '11:00-14:00'
+                WHEN HOUR(create_time) BETWEEN 14 AND 16 THEN '14:00-17:00'
+                WHEN HOUR(create_time) BETWEEN 17 AND 19 THEN '17:00-20:00'
+                WHEN HOUR(create_time) BETWEEN 20 AND 22 THEN '20:00-23:00'
+                ELSE '其他'
+                END AS period,
+            SUM(reserve_type = '借书') AS borrowCount,
+            SUM(reserve_type = '还书') AS returnCount
+        FROM bms_borrow_reserve
+        WHERE reserve_status = '通过'
+        GROUP BY period
+        ORDER BY period
+    </select>
+
+</mapper>

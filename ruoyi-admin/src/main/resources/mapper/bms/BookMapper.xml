@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.bms.mapper.BookMapper">
+
+    <resultMap type="com.ruoyi.bms.domain.Book" id="BookResult">
+        <result property="bkId"    column="bk_id"    />
+        <result property="bkCode"    column="bk_code"    />
+        <result property="bkName"    column="bk_name"    />
+        <result property="bkAuthor"    column="bk_author"    />
+        <result property="bkPress"    column="bk_press"    />
+        <result property="bkDatePress"    column="bk_date_press"    />
+        <result property="bkIsbn"    column="bk_isbn"    />
+        <result property="bkCatalog"    column="bk_catalog"    />
+        <result property="bkLanguage"    column="bk_language"    />
+        <result property="bkPages"    column="bk_pages"    />
+        <result property="bkPrice"    column="bk_price"    />
+        <result property="bkDateIn"    column="bk_date_in"    />
+        <result property="bkBrief"    column="bk_brief"    />
+        <result property="bkCover"    column="bk_cover"    />
+        <result property="bkStatus"    column="bk_status"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectBookVo">
+        select bk_id, bk_code, bk_name, bk_author, bk_press, bk_date_press, bk_isbn,
+               bk_catalog, bk_language, bk_pages, bk_price, bk_date_in, bk_brief,
+               bk_cover, bk_status, create_by, create_time, update_by, update_time
+        from bms_book
+    </sql>
+
+    <!-- 分页查询图书列表 -->
+    <select id="selectBookList" parameterType="com.ruoyi.bms.domain.Book" resultMap="BookResult">
+        <include refid="selectBookVo"/>
+        <where>
+            <if test="bkCode != null and bkCode != ''"> and bk_code like concat('%', #{bkCode}, '%')</if>
+            <if test="bkName != null and bkName != ''"> and bk_name like concat('%', #{bkName}, '%')</if>
+            <if test="bkAuthor != null and bkAuthor != ''"> and bk_author like concat('%', #{bkAuthor}, '%')</if>
+            <if test="bkPress != null and bkPress != ''"> and bk_press like concat('%', #{bkPress}, '%')</if>
+            <if test="bkDatePress != null"> and bk_date_press = #{bkDatePress}</if>
+            <if test="bkIsbn != null and bkIsbn != ''"> and bk_isbn = #{bkIsbn}</if>
+            <if test="bkCatalog != null and bkCatalog != ''"> and bk_catalog = #{bkCatalog}</if>
+            <if test="bkLanguage != null"> and bk_language = #{bkLanguage}</if>
+            <if test="bkStatus != null and bkStatus != ''"> and bk_status = #{bkStatus}</if>
+        </where>
+    </select>
+
+    <!-- 根据图书序号查询 -->
+    <select id="selectBookByBkId" parameterType="Long" resultMap="BookResult">
+        <include refid="selectBookVo"/>
+        where bk_id = #{bkId}
+    </select>
+
+    <!-- 根据图书条码号查询（避免重复添加） -->
+    <select id="selectBookByBkCode" parameterType="String" resultMap="BookResult">
+        <include refid="selectBookVo"/>
+        where bk_code = #{bkCode}
+    </select>
+
+    <!-- 新增图书 -->
+    <insert id="insertBook" parameterType="com.ruoyi.bms.domain.Book" useGeneratedKeys="true" keyProperty="bkId">
+        insert into bms_book
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="bkCode != null and bkCode != ''">bk_code,</if>
+            <if test="bkName != null and bkName != ''">bk_name,</if>
+            <if test="bkAuthor != null and bkAuthor != ''">bk_author,</if>
+            <if test="bkPress != null and bkPress != ''">bk_press,</if>
+            <if test="bkDatePress != null">bk_date_press,</if>
+            <if test="bkIsbn != null and bkIsbn != ''">bk_isbn,</if>
+            <if test="bkCatalog != null and bkCatalog != ''">bk_catalog,</if>
+            <if test="bkLanguage != null">bk_language,</if>
+            <if test="bkPages != null">bk_pages,</if>
+            <if test="bkPrice != null">bk_price,</if>
+            <if test="bkDateIn != null">bk_date_in,</if>
+            <if test="bkBrief != null and bkBrief != ''">bk_brief,</if>
+            <if test="bkCover != null and bkCover != ''">bk_cover,</if>
+            <if test="bkStatus != null and bkStatus != ''">bk_status,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="bkCode != null and bkCode != ''">#{bkCode},</if>
+            <if test="bkName != null and bkName != ''">#{bkName},</if>
+            <if test="bkAuthor != null and bkAuthor != ''">#{bkAuthor},</if>
+            <if test="bkPress != null and bkPress != ''">#{bkPress},</if>
+            <if test="bkDatePress != null">#{bkDatePress},</if>
+            <if test="bkIsbn != null and bkIsbn != ''">#{bkIsbn},</if>
+            <if test="bkCatalog != null and bkCatalog != ''">#{bkCatalog},</if>
+            <if test="bkLanguage != null">#{bkLanguage},</if>
+            <if test="bkPages != null">#{bkPages},</if>
+            <if test="bkPrice != null">#{bkPrice},</if>
+            <if test="bkDateIn != null">#{bkDateIn},</if>
+            <if test="bkBrief != null and bkBrief != ''">#{bkBrief},</if>
+            <if test="bkCover != null and bkCover != ''">#{bkCover},</if>
+            <if test="bkStatus != null and bkStatus != ''">#{bkStatus},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+        </trim>
+    </insert>
+
+    <!-- 修改图书 -->
+    <update id="updateBook" parameterType="com.ruoyi.bms.domain.Book">
+        update bms_book
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="bkCode != null and bkCode != ''">bk_code = #{bkCode},</if>
+            <if test="bkName != null and bkName != ''">bk_name = #{bkName},</if>
+            <if test="bkAuthor != null and bkAuthor != ''">bk_author = #{bkAuthor},</if>
+            <if test="bkPress != null and bkPress != ''">bk_press = #{bkPress},</if>
+            <if test="bkDatePress != null">bk_date_press = #{bkDatePress},</if>
+            <if test="bkIsbn != null and bkIsbn != ''">bk_isbn = #{bkIsbn},</if>
+            <if test="bkCatalog != null and bkCatalog != ''">bk_catalog = #{bkCatalog},</if>
+            <if test="bkLanguage != null">bk_language = #{bkLanguage},</if>
+            <if test="bkPages != null">bk_pages = #{bkPages},</if>
+            <if test="bkPrice != null">bk_price = #{bkPrice},</if>
+            <if test="bkDateIn != null">bk_date_in = #{bkDateIn},</if>
+            <if test="bkBrief != null and bkBrief != ''">bk_brief = #{bkBrief},</if>
+            <if test="bkCover != null and bkCover != ''">bk_cover = #{bkCover},</if>
+            <if test="bkStatus != null and bkStatus != ''">bk_status = #{bkStatus},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where bk_id = #{bkId}
+    </update>
+
+    <!-- 更新图书状态（借阅/还书时调用） -->
+    <update id="updateBookStatus" parameterType="map">
+        update bms_book
+        set bk_status = #{bkStatus},
+            update_time = CURRENT_TIMESTAMP,
+            update_by = #{updateBy}
+        where bk_id = #{bkId}
+    </update>
+
+    <delete id="deleteBookByBkIds" parameterType="Long[]">
+        delete from bms_book
+        where bk_id in
+        <foreach collection="array" item="bkId" open="(" separator="," close=")">
+            #{bkId}
+        </foreach>
+    </delete>
+</mapper>

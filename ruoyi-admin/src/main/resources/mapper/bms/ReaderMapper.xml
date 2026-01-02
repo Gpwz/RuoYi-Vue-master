@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 注意：namespace必须是Mapper接口的全路径，确保无拼写错误 -->
+<mapper namespace="com.ruoyi.bms.mapper.ReaderMapper">
+
+    <resultMap type="com.ruoyi.bms.domain.Reader" id="ReaderResult">
+        <result property="rdId"    column="rd_id"    />
+        <result property="sysUserId"    column="sys_user_id"    />
+        <result property="rdName"    column="rd_name"    />
+        <result property="rdSex"    column="rd_sex"    />
+        <result property="rdType"    column="rd_type"    />
+        <result property="rdDept"    column="rd_dept"    />
+        <result property="rdPhone"    column="rd_phone"    />
+        <result property="rdEmail"    column="rd_email"    />
+        <result property="rdDateReg"    column="rd_date_reg"    />
+        <result property="rdPhoto"    column="rd_photo"    />
+        <result property="rdStatus"    column="rd_status"    />
+        <result property="rdBorrowQty"    column="rd_borrow_qty"    />
+        <result property="rdPwd"    column="rd_pwd"    />
+        <result property="rdAdminRoles"    column="rd_admin_roles"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectReaderVo">
+        select rd_id, sys_user_id, rd_name, rd_sex, rd_type, rd_dept, rd_phone, rd_email, rd_date_reg, rd_photo, rd_status, rd_borrow_qty, rd_pwd, rd_admin_roles, create_by, create_time, update_by, update_time from bms_reader
+    </sql>
+
+
+
+    <!-- 1. 分页查询读者列表（原方法保留，修正parameterType为全路径） -->
+    <select id="selectReaderList" parameterType="com.ruoyi.bms.domain.Reader" resultMap="ReaderResult">
+        <include refid="selectReaderVo"/>
+        <where>
+            <if test="sysUserId != null "> and sys_user_id = #{sysUserId}</if>
+            <if test="rdName != null  and rdName != ''"> and rd_name like concat('%', #{rdName}, '%')</if>
+            <if test="rdSex != null  and rdSex != ''"> and rd_sex = #{rdSex}</if>
+            <if test="rdType != null "> and rd_type = #{rdType}</if>
+            <if test="rdDept != null  and rdDept != ''"> and rd_dept = #{rdDept}</if>
+            <if test="rdPhone != null  and rdPhone != ''"> and rd_phone = #{rdPhone}</if>
+            <if test="rdEmail != null  and rdEmail != ''"> and rd_email = #{rdEmail}</if>
+            <if test="rdDateReg != null "> and rd_date_reg = #{rdDateReg}</if>
+            <if test="rdPhoto != null  and rdPhoto != ''"> and rd_photo = #{rdPhoto}</if>
+            <if test="rdStatus != null  and rdStatus != ''"> and rd_status = #{rdStatus}</if>
+            <if test="rdBorrowQty != null "> and rd_borrow_qty = #{rdBorrowQty}</if>
+            <if test="rdPwd != null  and rdPwd != ''"> and rd_pwd = #{rdPwd}</if>
+            <if test="rdAdminRoles != null "> and rd_admin_roles = #{rdAdminRoles}</if>
+        </where>
+    </select>
+
+    <!-- 2. 修正：原方法名selectReaderByRdId → 统一为selectReaderById（与Service/Controller一致） -->
+    <select id="selectReaderById" parameterType="Integer" resultMap="ReaderResult">
+        <include refid="selectReaderVo"/>
+        where rd_id = #{rdId}
+    </select>
+
+    <!-- 3. 新增：缺失的selectReaderBySysUserId方法（核心修复点） -->
+    <select id="selectReaderBySysUserId" parameterType="Long" resultMap="ReaderResult">
+        <include refid="selectReaderVo"/>
+        where sys_user_id = #{sysUserId}
+    </select>
+
+    <!-- 4. 新增：缺失的updateReaderBorrowQty方法（更新已借数量） -->
+    <update id="updateReaderBorrowQty" parameterType="map">
+        update bms_reader
+        set rd_borrow_qty = rd_borrow_qty + #{qty}
+        where rd_id = #{rdId}
+    </update>
+
+    <!-- 5. 新增：删除方法名修正（与Service层deleteReaderById对应） -->
+    <delete id="deleteReaderById" parameterType="Integer">
+        delete from bms_reader where rd_id = #{rdId}
+    </delete>
+
+    <!-- 原insertReader方法保留，修正parameterType为全路径 -->
+    <insert id="insertReader" parameterType="com.ruoyi.bms.domain.Reader" useGeneratedKeys="true" keyProperty="rdId">
+        insert into bms_reader
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="sysUserId != null">sys_user_id,</if>
+            <if test="rdName != null and rdName != ''">rd_name,</if>
+            <!-- 仅保留空值判断，不做任何字符串比较 -->
+            <if test="rdSex != null and rdSex != ''">rd_sex,</if>
+            <if test="rdType != null">rd_type,</if>
+            <if test="rdDept != null and rdDept != ''">rd_dept,</if>
+            <if test="rdPhone != null">rd_phone,</if>
+            <if test="rdEmail != null">rd_email,</if>
+            <if test="rdDateReg != null">rd_date_reg,</if>
+            <if test="rdPhoto != null">rd_photo,</if>
+            <if test="rdStatus != null and rdStatus != ''">rd_status,</if>
+            <if test="rdBorrowQty != null">rd_borrow_qty,</if>
+            <if test="rdPwd != null and rdPwd != ''">rd_pwd,</if>
+            <if test="rdAdminRoles != null">rd_admin_roles,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="sysUserId != null">#{sysUserId},</if>
+            <if test="rdName != null and rdName != ''">#{rdName},</if>
+            <if test="rdSex != null and rdSex != ''">#{rdSex},</if>
+            <if test="rdType != null">#{rdType},</if>
+            <if test="rdDept != null and rdDept != ''">#{rdDept},</if>
+            <if test="rdPhone != null">#{rdPhone},</if>
+            <if test="rdEmail != null">#{rdEmail},</if>
+            <if test="rdDateReg != null">#{rdDateReg},</if>
+            <if test="rdPhoto != null">#{rdPhoto},</if>
+            <if test="rdStatus != null and rdStatus != ''">#{rdStatus},</if>
+            <if test="rdBorrowQty != null">#{rdBorrowQty},</if>
+            <if test="rdPwd != null and rdPwd != ''">#{rdPwd},</if>
+            <if test="rdAdminRoles != null">#{rdAdminRoles},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+        </trim>
+    </insert>
+    <!-- 原updateReader方法保留，修正parameterType为全路径 -->
+    <update id="updateReader" parameterType="com.ruoyi.bms.domain.Reader">
+        update bms_reader
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="sysUserId != null">sys_user_id = #{sysUserId},</if>
+            <if test="rdName != null and rdName != ''">rd_name = #{rdName},</if>
+            <if test="rdSex != null and rdSex != ''">rd_sex = #{rdSex},</if>
+            <if test="rdType != null">rd_type = #{rdType},</if>
+            <if test="rdDept != null and rdDept != ''">rd_dept = #{rdDept},</if>
+            <if test="rdPhone != null">rd_phone = #{rdPhone},</if>
+            <if test="rdEmail != null">rd_email = #{rdEmail},</if>
+            <if test="rdDateReg != null">rd_date_reg = #{rdDateReg},</if>
+            <if test="rdPhoto != null">rd_photo = #{rdPhoto},</if>
+            <if test="rdStatus != null and rdStatus != ''">rd_status = #{rdStatus},</if>
+            <if test="rdBorrowQty != null">rd_borrow_qty = #{rdBorrowQty},</if>
+            <if test="rdPwd != null and rdPwd != ''">rd_pwd = #{rdPwd},</if>
+            <if test="rdAdminRoles != null">rd_admin_roles = #{rdAdminRoles},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where rd_id = #{rdId}
+    </update>
+
+    <!-- 保留批量删除方法（若依原生规范） -->
+    <delete id="deleteReaderByRdIds" parameterType="String">
+        delete from bms_reader where rd_id in
+        <foreach item="rdId" collection="array" open="(" separator="," close=")">
+            #{rdId}
+        </foreach>
+    </delete>
+</mapper>
